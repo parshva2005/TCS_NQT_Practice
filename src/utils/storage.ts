@@ -72,6 +72,14 @@ export const getBookmarkedTopics = (): string[] => {
   }
 };
 
+export const clearBookmarkedTopics = (): void => {
+  try {
+    localStorage.removeItem(STORAGE_KEYS.BOOKMARKED_TOPICS);
+  } catch (e) {
+    console.error('Failed to clear bookmarked topics', e);
+  }
+};
+
 export const toggleBookmarkTopic = (topicId: string): string[] => {
   try {
     const current = getBookmarkedTopics();

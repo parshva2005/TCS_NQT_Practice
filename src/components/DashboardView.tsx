@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { 
   Play, 
   BookOpen, 
@@ -17,7 +17,9 @@ import {
   Code2,
   Compass,
   Zap,
-  Target
+  Target,
+  BookmarkCheck,
+  ChevronRight as ChevronRightIcon
 } from 'lucide-react';
 import { MockAttempt } from '../types';
 import { clearStoredMockAttempts } from '../utils/storage';
@@ -36,13 +38,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onNavigateTab,
   onRefreshAttempts
 }) => {
+  const [showClearConfirm, setShowClearConfirm] = useState<boolean>(false);
   const latestAttempt = mockAttempts.length > 0 ? mockAttempts[0] : null;
 
   const handleClearHistory = () => {
-    if (confirm('Are you sure you want to clear your past mock test history?')) {
-      clearStoredMockAttempts();
-      onRefreshAttempts();
-    }
+    clearStoredMockAttempts();
+    onRefreshAttempts();
+    setShowClearConfirm(false);
   };
 
   return (
@@ -79,7 +81,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <Target className="w-4 h-4 text-purple-600" />
           </div>
           <div className="text-2xl font-bold text-purple-700 font-mono">0 Negatives</div>
-          <div className="text-xs text-slate-500 font-medium mt-1">All 82 Questions Mandatory</div>
+          <div className="text-xs text-slate-500 font-medium mt-1">All Questions Mandatory</div>
           <div className="w-full bg-slate-100 h-1.5 rounded-full mt-3 overflow-hidden">
             <div className="bg-purple-600 h-full w-full rounded-full"></div>
           </div>
@@ -135,8 +137,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         Part A
                       </span>
                     </td>
-                    <td className="py-3 px-3 font-semibold text-slate-900">Reasoning Ability</td>
-                    <td className="py-3 px-3 text-center font-mono font-bold">20 Qs</td>
+                    <td className="py-3 px-3 font-semibold text-slate-900">Verbal Ability & Recall</td>
+                    <td className="py-3 px-3 text-center font-mono font-bold">25 Qs</td>
                     <td className="py-3 px-3 text-center font-mono text-blue-600 font-bold">25 min</td>
                     <td className="py-3 px-3 text-right text-slate-500 text-xs">Ninja Core</td>
                   </tr>
@@ -146,106 +148,85 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         Part A
                       </span>
                     </td>
-                    <td className="py-3 px-3 font-semibold text-slate-900">Verbal Ability</td>
+                    <td className="py-3 px-3 font-semibold text-slate-900">Reasoning Ability</td>
                     <td className="py-3 px-3 text-center font-mono font-bold">20 Qs</td>
                     <td className="py-3 px-3 text-center font-mono text-blue-600 font-bold">25 min</td>
                     <td className="py-3 px-3 text-right text-slate-500 text-xs">Ninja Core</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/70">
+                  <tr className="hover:bg-purple-50/40 bg-purple-50/20">
                     <td className="py-3 px-3">
-                      <span className="px-2 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200 text-xs font-bold">
+                      <span className="px-2 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold">
                         Part B
                       </span>
                     </td>
-                    <td className="py-3 px-3 font-semibold text-slate-900">Advanced Quant + Reasoning</td>
-                    <td className="py-3 px-3 text-center font-mono font-bold">20 Qs</td>
-                    <td className="py-3 px-3 text-center font-mono text-purple-600 font-bold">25 min</td>
-                    <td className="py-3 px-3 text-right text-purple-700 font-bold text-xs">Digital / Prime</td>
+                    <td className="py-3 px-3 font-semibold text-slate-900">Advanced Aptitude</td>
+                    <td className="py-3 px-3 text-center font-mono font-bold">10 Qs</td>
+                    <td className="py-3 px-3 text-center font-mono text-purple-600 font-bold">15 min</td>
+                    <td className="py-3 px-3 text-right text-purple-700 text-xs font-semibold">Digital Gate</td>
                   </tr>
-                  <tr className="hover:bg-slate-50/70">
+                  <tr className="hover:bg-purple-50/40 bg-purple-50/20">
                     <td className="py-3 px-3">
-                      <span className="px-2 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200 text-xs font-bold">
+                      <span className="px-2 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold">
                         Part B
                       </span>
                     </td>
-                    <td className="py-3 px-3 font-semibold text-slate-900">Advanced Coding (3 Problems)</td>
-                    <td className="py-3 px-3 text-center font-mono font-bold">3 Tasks</td>
+                    <td className="py-3 px-3 font-semibold text-slate-900">Advanced Coding</td>
+                    <td className="py-3 px-3 text-center font-mono font-bold">3 Qs</td>
                     <td className="py-3 px-3 text-center font-mono text-purple-600 font-bold">90 min</td>
-                    <td className="py-3 px-3 text-right text-purple-700 font-bold text-xs">Prime (3/3 Solved)</td>
+                    <td className="py-3 px-3 text-right text-purple-700 text-xs font-semibold">Prime & Digital Gate</td>
                   </tr>
                 </tbody>
               </table>
             </div>
           </div>
 
-          {/* Non-Negotiable Rules Highlight */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6">
-            <div className="flex items-center space-x-2.5 mb-4">
-              <ShieldAlert className="w-5 h-5 text-amber-600" />
-              <h3 className="font-bold text-base text-slate-900">Strict TCS iON Exam Engine Constraints</h3>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="flex items-center space-x-2 text-rose-700 text-xs font-bold uppercase tracking-wider mb-1">
-                  <AlertTriangle className="w-3.5 h-3.5" />
-                  <span>Tab-Switch Termination</span>
+          {/* Critical Hall Rules Alert Banner */}
+          <div className="bg-slate-900 text-white rounded-2xl p-6 relative overflow-hidden border border-slate-800 shadow-sm">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="space-y-1.5 max-w-xl">
+                <div className="flex items-center space-x-2 text-rose-400 text-xs font-bold uppercase tracking-wider">
+                  <ShieldAlert className="w-4 h-4" />
+                  <span>iON Anti-Cheat Rules & Proctoring</span>
                 </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Switching windows or opening inspection tools triggers immediate session abort.
+                <h4 className="text-lg font-bold text-white">
+                  Zero Tolerance for Window Switches & Clipboard Operations
+                </h4>
+                <p className="text-xs text-slate-400 leading-relaxed font-sans">
+                  The TCS iON exam engine locks mouse movement, fullscreen status, and terminates exams on any external window blur or tab shift.
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="flex items-center space-x-2 text-amber-700 text-xs font-bold uppercase tracking-wider mb-1">
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>Forward-Only Flow</span>
-                </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Submitted questions lock permanently. There is NO back button in the exam.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="flex items-center space-x-2 text-blue-700 text-xs font-bold uppercase tracking-wider mb-1">
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>Independent Timers</span>
-                </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Unused minutes do not rollover to subsequent test sections.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="flex items-center space-x-2 text-emerald-700 text-xs font-bold uppercase tracking-wider mb-1">
-                  <Award className="w-3.5 h-3.5" />
-                  <span>Foundation Gating</span>
-                </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Part A score gates qualification before Part B is evaluated for Prime.
-                </p>
-              </div>
+              <button
+                onClick={onStartMock}
+                className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-all shadow-md shadow-blue-600/30 whitespace-nowrap"
+              >
+                Launch Mock Exam
+              </button>
             </div>
           </div>
         </div>
 
-        {/* Right 1-Column Actions & History */}
+        {/* Right 1-Column Content */}
         <div className="space-y-6">
-          {/* Royal Blue Callout Card */}
-          <div className="bg-blue-600 rounded-2xl p-6 text-white shadow-lg shadow-blue-500/20">
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-xs uppercase font-bold tracking-widest text-blue-200">Simulated Hall</span>
-              <div className="w-8 h-8 rounded-full bg-blue-500/40 flex items-center justify-center">
-                <Play className="w-4 h-4 fill-white" />
+          {/* Quick Mock Launch Card */}
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4">
+            <div className="flex items-center space-x-3">
+              <div className="p-2.5 rounded-xl bg-blue-50 text-blue-600">
+                <Target className="w-5 h-5" />
+              </div>
+              <div>
+                <h4 className="font-bold text-sm text-slate-900">Exam Hall Simulator</h4>
+                <p className="text-xs text-slate-500">Realistic compiler & timers</p>
               </div>
             </div>
-            <h3 className="text-xl font-bold mb-2">Rule-Accurate TCS NQT Simulator</h3>
-            <p className="text-xs text-blue-100 leading-relaxed mb-6">
-              Experience the exact test environment: 190-minute timed sections, locked forward navigation, multi-language coding IDE, and active proctor detection.
+
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Test with sectional timers, non-revisitable forward flow, and 4-language code execution.
             </p>
+
             <button
               onClick={onStartMock}
-              className="w-full py-3 bg-white text-blue-600 hover:bg-blue-50 rounded-xl font-bold text-sm shadow-md transition-all active:scale-[0.98] flex items-center justify-center space-x-2"
+              className="w-full flex items-center justify-center space-x-2 py-3 px-4 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-blue-600/20"
             >
               <Play className="w-4 h-4 fill-current" />
               <span>Start Full Simulation</span>
@@ -268,10 +249,28 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <div className="text-xs font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
                     Formula & Trap Library
                   </div>
-                  <div className="text-[11px] text-slate-500">100% Topics + Exceptions</div>
+                  <div className="text-[11px] text-slate-500">Pattern-specific formulas + Traps</div>
                 </div>
               </div>
               <ChevronRightIcon className="w-4 h-4 text-slate-400 group-hover:text-blue-600" />
+            </button>
+
+            <button
+              onClick={() => onNavigateTab('saved')}
+              className="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-colors text-left group"
+            >
+              <div className="flex items-center space-x-3">
+                <div className="p-2 rounded-lg bg-purple-100 text-purple-700">
+                  <BookmarkCheck className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-xs font-bold text-slate-900 group-hover:text-purple-700 transition-colors">
+                    Saved Topics & Flashcards
+                  </div>
+                  <div className="text-[11px] text-slate-500">Focused revision & quiz drill</div>
+                </div>
+              </div>
+              <ChevronRightIcon className="w-4 h-4 text-slate-400 group-hover:text-purple-700" />
             </button>
 
             <button
@@ -301,13 +300,32 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <h4 className="text-xs font-bold uppercase text-slate-400 tracking-wider">Attempt History</h4>
               </div>
               {mockAttempts.length > 0 && (
-                <button
-                  onClick={handleClearHistory}
-                  className="text-[11px] text-slate-400 hover:text-rose-600 flex items-center space-x-1"
-                >
-                  <RotateCcw className="w-3 h-3" />
-                  <span>Clear</span>
-                </button>
+                <div>
+                  {showClearConfirm ? (
+                    <div className="flex items-center space-x-1">
+                      <button
+                        onClick={handleClearHistory}
+                        className="text-[10px] bg-rose-600 text-white font-bold px-2 py-0.5 rounded hover:bg-rose-700"
+                      >
+                        Confirm Clear
+                      </button>
+                      <button
+                        onClick={() => setShowClearConfirm(false)}
+                        className="text-[10px] text-slate-500 px-1 hover:text-slate-800"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => setShowClearConfirm(true)}
+                      className="text-[11px] text-slate-400 hover:text-rose-600 flex items-center space-x-1"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      <span>Clear</span>
+                    </button>
+                  )}
+                </div>
               )}
             </div>
 
@@ -318,49 +336,44 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <p className="text-[11px] text-slate-500 mt-0.5 mb-3">Complete a mock test to track performance</p>
                 <button
                   onClick={onStartMock}
-                  className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-xs"
+                  className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition-colors"
                 >
-                  Take Mock Test
+                  Take First Mock
                 </button>
               </div>
             ) : (
-              <div className="space-y-3">
-                {mockAttempts.slice(0, 3).map((attempt, index) => {
-                  const dateStr = new Date(attempt.timestamp).toLocaleDateString('en-US', {
-                    month: 'short',
-                    day: 'numeric'
-                  });
-
-                  return (
-                    <div 
-                      key={attempt.id || index}
-                      className={`p-3 rounded-xl border transition-all ${
-                        attempt.isTerminated
-                          ? 'bg-rose-50/60 border-rose-200 text-rose-900'
-                          : 'bg-slate-50 border-slate-200'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between text-xs">
-                        <div className="font-bold text-slate-900">
-                          Attempt #{mockAttempts.length - index}
-                        </div>
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${
-                          attempt.isTerminated
-                            ? 'bg-rose-100 text-rose-700'
-                            : 'bg-emerald-100 text-emerald-800'
-                        }`}>
-                          {attempt.isTerminated ? 'Terminated' : `${attempt.percentage}%`}
+              <div className="space-y-2.5 max-h-60 overflow-y-auto">
+                {mockAttempts.map((attempt) => (
+                  <div
+                    key={attempt.id}
+                    className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs"
+                  >
+                    <div>
+                      <div className="flex items-center space-x-1.5">
+                        <span className="font-bold text-slate-900 font-mono">
+                          {attempt.totalScore} / {attempt.maxScore}
+                        </span>
+                        <span className="text-blue-600 font-semibold">({attempt.percentage}%)</span>
+                        <span className="text-[9px] uppercase px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-mono font-bold">
+                          {attempt.patternVersion === 'new_2026' ? '2026' : 'Classic'}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between text-[11px] text-slate-500 mt-1">
-                        <span>{dateStr} • {Math.floor(attempt.timeTakenSec / 60)}m duration</span>
-                        <span className="font-mono font-bold text-slate-700">
-                          {attempt.totalScore}/{attempt.maxScore}
-                        </span>
+                      <div className="text-[10px] text-slate-400 mt-0.5">
+                        {new Date(attempt.timestamp).toLocaleDateString()} at {new Date(attempt.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </div>
                     </div>
-                  );
-                })}
+
+                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                      attempt.isTerminated
+                        ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                        : attempt.percentage >= 65
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : 'bg-amber-50 text-amber-700 border border-amber-200'
+                    }`}>
+                      {attempt.isTerminated ? 'Terminated' : attempt.percentage >= 65 ? 'Qualified' : 'Foundation'}
+                    </span>
+                  </div>
+                ))}
               </div>
             )}
           </div>
@@ -369,12 +382,3 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     </div>
   );
 };
-
-function ChevronRightIcon(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" {...props}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-    </svg>
-  );
-}
-

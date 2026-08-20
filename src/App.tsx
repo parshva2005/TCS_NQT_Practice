@@ -3,12 +3,12 @@ import { Sidebar, HeaderBar, MobileNavBar, ActiveTab } from './components/Navbar
 import { DashboardView } from './components/DashboardView';
 import { BlueprintView } from './components/BlueprintView';
 import { TopicLibraryView } from './components/TopicLibraryView';
+import { SavedTopicsView } from './components/SavedTopicsView';
 import { PracticeBankView } from './components/PracticeBankView';
 import { MockExamEngine } from './components/MockExamEngine';
 import { NewsResourcesView } from './components/NewsResourcesView';
 import { getStoredMockAttempts } from './utils/storage';
 import { MockAttempt } from './types';
-import { Terminal } from 'lucide-react';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('dashboard');
@@ -94,6 +94,8 @@ export default function App() {
 
             {activeTab === 'topics' && <TopicLibraryView />}
 
+            {activeTab === 'saved' && <SavedTopicsView />}
+
             {activeTab === 'practice' && <PracticeBankView />}
 
             {activeTab === 'news' && <NewsResourcesView />}
@@ -117,5 +119,3 @@ export default function App() {
     </div>
   );
 }
-
-

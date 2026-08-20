@@ -8,6 +8,7 @@ export const TOPIC_LIBRARY_DATA: TopicItem[] = [
     category: 'Arithmetic & Number Theory',
     title: 'Number Systems, LCM/HCF & Remainder Theorem',
     frequencyRating: 'Very High',
+    patternVersion: 'both',
     formulaSummary: 'Fundamental divisibility rules, cyclicity of units digits, Chinese Remainder Theorem, and LCM/HCF relations for fractions.',
     coreFormulas: [
       'LCM(a, b) × HCF(a, b) = a × b (Valid only for two positive integers)',
@@ -53,6 +54,7 @@ export const TOPIC_LIBRARY_DATA: TopicItem[] = [
     category: 'Commercial Math',
     title: 'Percentages, Profit & Loss, Faulty Weights',
     frequencyRating: 'Very High',
+    patternVersion: 'both',
     formulaSummary: 'Successive percentage changes, marked price to selling price relations, and true vs false weight equations.',
     coreFormulas: [
       'Net Successive Change: a + b + (ab / 100)%',
@@ -90,6 +92,7 @@ export const TOPIC_LIBRARY_DATA: TopicItem[] = [
     category: 'Commercial Math',
     title: 'Simple & Compound Interest Differentials',
     frequencyRating: 'High',
+    patternVersion: 'both',
     formulaSummary: 'Standard SI/CI formulations, half-yearly and quarterly compounding, and shortcut difference formulas for 2 and 3 years.',
     coreFormulas: [
       'SI = (P × R × T) / 100',
@@ -129,6 +132,7 @@ export const TOPIC_LIBRARY_DATA: TopicItem[] = [
     category: 'Kinematics & Motion',
     title: 'Time, Speed, Distance, Boats & Relative Speed',
     frequencyRating: 'Very High',
+    patternVersion: 'both',
     formulaSummary: 'Speed-Time-Distance fundamentals, average speed for equal distances, relative speeds, and upstream/downstream river kinematics.',
     coreFormulas: [
       'Average Speed (Equal Distances d): V_avg = (2 × v₁ × v₂) / (v₁ + v₂)',
@@ -151,402 +155,308 @@ export const TOPIC_LIBRARY_DATA: TopicItem[] = [
       }
     ],
     workedExample: {
-      problem: 'A man travels from A to B at 40 km/h and reaches 15 minutes late. If he travels at 60 km/h, he reaches 5 minutes early. Find the distance between A and B.',
+      problem: 'Walking at 3/4th of his usual speed, a candidate reaches the TCS NQT exam center 20 minutes late. What is his usual travel time?',
       solutionSteps: [
-        'Step 1: Time difference Δt = 15 min late - (-5 min early) = 20 minutes.',
-        'Step 2: Convert Δt to hours: 20 / 60 = 1/3 hour.',
-        'Step 3: Apply Late/Early shortcut: Distance = (v₁ × v₂) / (v₂ - v₁) × Δt.',
-        'Step 4: Distance = (40 × 60) / (60 - 40) × (1/3) = (2400 / 20) × (1/3) = 120 × (1/3) = 40 km.'
+        'Step 1: Distance is constant. Speed ratio = 3/4 of usual.',
+        'Step 2: Since Speed is inversely proportional to Time, Time ratio = 4/3 of usual.',
+        'Step 3: Extra time taken = 4/3 T - T = 1/3 T = 20 minutes.',
+        'Step 4: Usual time T = 20 × 3 = 60 minutes (1 hour).'
       ],
-      finalAnswer: '40 km',
-      trickNote: 'Total time difference is 15 + 5 = 20 min (not 15 - 5 = 10 min), because late (+15) and early (-5) lie on opposite sides of the scheduled arrival time.'
+      finalAnswer: '60 minutes',
+      trickNote: 'Whenever speed becomes (a/b), new time becomes (b/a). Extra time = |b - a|/a × T.'
     }
   },
   {
-    id: 'num-time-work',
+    id: 'num-work-chain-classic',
     sectionId: 'numerical',
-    category: 'Arithmetic & Rates',
-    title: 'Time & Work, Alternate Days, Pipes & Cisterns',
-    frequencyRating: 'Very High',
-    formulaSummary: 'Work efficiency mapping, LCM work units method, negative work rates in cistern leakages, and group efficiency formulas (M₁D₁H₁/W₁ = M₂D₂H₂/W₂).',
-    coreFormulas: [
-      'Total Work = LCM of individual times taken (standard units approach)',
-      'Daily Work Rate = Total Work Units / Total Days required',
-      'Chain Rule: (M₁ × D₁ × H₁ × E₁) / W₁ = (M₂ × D₂ × H₂ × E₂) / W₂',
-      'Pipes & Cisterns: Net Rate = Filling Rate - Emptying Rate'
-    ],
-    exceptionCases: [
-      {
-        caseTitle: 'Alternate Day Work with Unequal Efficiencies',
-        explanation: 'When workers alternate (A on day 1, B on day 2), calculate the progress in 2-day cycles. When near completion, calculate the exact fraction of the day needed by the active worker.',
-        trapAlert: 'Never divide the remainder work by the combined 2-day rate; evaluate who takes the final shift individually.'
-      },
-      {
-        caseTitle: 'Negative Efficiency Exceeding Reservoir Capacity',
-        explanation: 'A leak can only drain water that is currently present in the tank.',
-        trapAlert: 'If tank starts empty and filling rate > leak rate, the net positive rate applies. If leak rate > filling rate, the tank will never fill.'
-      }
-    ],
-    workedExample: {
-      problem: 'A can complete a job in 12 days, and B can complete it in 18 days. If they work on alternate days starting with A, in how many days will the work be finished?',
-      solutionSteps: [
-        'Step 1: Total Work = LCM(12, 18) = 36 units.',
-        'Step 2: Efficiency of A = 36 / 12 = 3 units/day. Efficiency of B = 36 / 18 = 2 units/day.',
-        'Step 3: In 1 cycle of 2 days (A + B), work completed = 3 + 2 = 5 units.',
-        'Step 4: Number of complete 2-day cycles: 36 / 5 = 7 cycles (35 units completed in 14 days).',
-        'Step 5: Remaining work = 36 - 35 = 1 unit.',
-        'Step 6: Day 15 is A\'s turn. Time needed by A = 1 unit / 3 units per day = 1/3 day.',
-        'Step 7: Total time taken = 14 + 1/3 = 14 1/3 days (or 14.33 days).'
-      ],
-      finalAnswer: '14 1/3 days (14.33 days)',
-      trickNote: 'Do not extrapolate 36/2.5 = 14.4 days! Exact integer cycle counting is mandatory for alternate work.'
-    }
-  },
-  {
-    id: 'num-pandc-prob',
-    sectionId: 'numerical',
-    category: 'Combinatorics',
-    title: 'Permutations, Combinations & Probability',
+    category: 'Work & Efficiency (Classic Focus)',
+    title: 'Work Equivalence, Men-Women Chain Rule (Classic)',
     frequencyRating: 'High',
-    formulaSummary: 'Arrangement of distinct and identical items, circular permutations, selection rules, independent events, and conditional probability.',
+    patternVersion: 'classic',
+    formulaSummary: 'Classic multi-worker equivalence, M₁D₁H₁/W₁ = M₂D₂H₂/W₂ formulations, and man-woman rate substitution equations.',
     coreFormulas: [
-      'nPr = n! / (n - r)! ; nCr = n! / [r! (n - r)!]',
-      'Permutation of repeated items: n! / (p! × q! × r!)',
-      'Circular Permutation: (n - 1)! for asymmetric objects; (n - 1)! / 2 for necklaces/beads',
-      'Complementary Probability: P(At least one occurrence) = 1 - P(None occurs)',
-      'P(A ∪ B) = P(A) + P(B) - P(A ∩ B)'
+      'Chain Rule: (M₁ × D₁ × H₁ × E₁) / W₁ = (M₂ × D₂ × H₂ × E₂) / W₂',
+      'If a Men = b Women = c Boys, normalize all efficiencies to a single base unit.'
     ],
     exceptionCases: [
       {
-        caseTitle: 'Circular Permutations with Flip Symmetry',
-        explanation: 'If a circular arrangement can be flipped over (like a necklace, garland, or key ring), clockwise and counter-clockwise arrangements are identical.',
-        trapAlert: 'Use (n-1)!/2 for necklaces, but (n-1)! for people seated around a circular table.'
-      },
-      {
-        caseTitle: 'Vowels Coming Together vs Never Coming Together',
-        explanation: 'To find "never together", calculate Total Arrangements - Arrangements where they ARE together (tie them in a bundle).',
-        trapAlert: 'Never attempt to place consonants first and then calculate vowel slots unless strict alternation is explicitly asked.'
+        caseTitle: 'Unbalanced Work Quantity W',
+        explanation: 'If second group builds double the road or reaps half the field, W₂ must be adjusted in denominator.',
+        trapAlert: 'Never forget to place the work quantity W in the denominator.'
       }
     ],
     workedExample: {
-      problem: 'In how many different ways can the letters of the word "ENGINEERING" be arranged such that all the 3 E\'s are never together?',
+      problem: '12 men or 18 women can reap a field in 14 days. In how many days can 8 men and 16 women reap the same field?',
       solutionSteps: [
-        'Step 1: Total letters in ENGINEERING = 11. Counts: E=3, N=3, G=2, I=2, R=1.',
-        'Step 2: Total unrestricted arrangements = 11! / (3! × 3! × 2! × 2! × 1!) = 39,916,800 / (6 × 6 × 2 × 2) = 277,200.',
-        'Step 3: Bundle all 3 E\'s as one single entity [EEE]. Total entities = (11 - 3 + 1) = 9 entities (counts: [EEE]=1, N=3, G=2, I=2, R=1).',
-        'Step 4: Arrangements where all 3 E\'s are together = 9! / (3! × 2! × 2! × 1!) = 362,880 / 24 = 15,120.',
-        'Step 5: Never together = Total - Together = 277,200 - 15,120 = 262,080.'
+        'Step 1: 12 Men = 18 Women => 1 Man = 1.5 Women.',
+        'Step 2: 8 Men + 16 Women = 8(1.5) + 16 = 28 Women equivalent.',
+        'Step 3: Using M₁D₁ = M₂D₂ with Women: 18 × 14 = 28 × D₂.',
+        'Step 4: D₂ = (18 × 14) / 28 = 252 / 28 = 9 days.'
       ],
-      finalAnswer: '262,080 ways',
-      trickNote: 'The [EEE] bundle internal arrangement is 3!/3! = 1 (identical letters), so no internal multiplier is needed.'
+      finalAnswer: '9 days',
+      trickNote: 'Convert all entities into the entity with the simplest integer multiplier.'
     }
   },
 
   // --- VERBAL ABILITY ---
   {
-    id: 'verb-sentence-completion',
+    id: 'vrb-passage-recall-2026',
     sectionId: 'verbal',
-    category: 'Grammar & Context',
-    title: 'Sentence Completion & Context Clues',
+    category: '2026 New Format Core',
+    title: '30-Second Rapid Passage Recall & Synthesis (2026)',
     frequencyRating: 'Very High',
-    formulaSummary: 'Identifying pivot transition words (However, Although, Despite vs Furthermore, Consequently) and tonal coherence.',
+    patternVersion: 'new_2026',
+    formulaSummary: 'Cognitive retention framework for the 30-second reading window followed by locked 90-second typing synthesis.',
     coreFormulas: [
-      'Contrast Markers (Reverse polarity): Although, Despite, In contrast, Paradoxically, While, Nonetheless',
-      'Support Markers (Maintain polarity): Furthermore, Consequently, In addition, In fact, Because, Since',
-      'Subject-Verb Agreement Inversion: "Neither the manager nor the engineers [were/was] present" -> Verb agrees with closest subject (engineers -> were).'
+      'First 10s: Identify core topic sentence & thesis statement',
+      'Next 15s: Anchor key technical nouns, statistical figures, and causal transitions (However, Because, Consequently)',
+      'Final 5s: Memorize concluding implication or strategic outcome',
+      'Writing Phase (90s): 3-sentence structure (Topic anchor + Supporting causal logic + Concluding consequence) in 40–80 words'
     ],
     exceptionCases: [
       {
-        caseTitle: 'Parenthetical Interruptions in Subject-Verb Agreement',
-        explanation: 'Phrases like "as well as", "along with", "together with", "in addition to", and "accompanied by" do NOT alter the number of the subject.',
-        trapAlert: '"The CEO, along with his five vice presidents, [is / are] attending." Correct is IS, because CEO is singular!'
+        caseTitle: 'Over-Focusing on Trivial Names vs Causal Logic',
+        explanation: 'TCS iON passage recall scoring bot rewards technical keywords and causal transitions over spelling of minor names.',
+        trapAlert: 'Do not waste memory on trivial names; retain the functional relationships and domain concepts.'
       },
       {
-        caseTitle: 'Correlative Conjunction Closest-Noun Rule',
-        explanation: 'For "Neither...nor", "Either...or", "Not only...but also", the verb must agree in number and person with the noun closest to it.',
-        trapAlert: '"Either the students or the professor [has / have] the key." Professor is closest, so HAS is correct.'
+        caseTitle: 'Under Word Count Penalties',
+        explanation: 'Writing fewer than 40 words triggers automatic length penalty from the automated scoring engine.',
+        trapAlert: 'Ensure your summary exceeds 40 words with complete grammatical clauses.'
       }
     ],
     workedExample: {
-      problem: 'Fill in the blank: "Despite the board’s ______ initial reception of the proposal, the team’s persistence eventually ______ overwhelming support across all executive divisions."',
+      problem: 'Passage: "Deep transformers utilize self-attention to process tokens in parallel, bypassing RNN gradient bottlenecks. However, quadratic memory O(N²) limits ultra-long context, driving adoption of flash attention."',
       solutionSteps: [
-        'Step 1: Notice the contrast pivot word "Despite".',
-        'Step 2: The second clause ends with "overwhelming support", which is strongly positive.',
-        'Step 3: "Despite" requires the first blank to be negative or skeptical, while the second blank should mean "garnered", "secured", or "earned".',
-        'Step 4: Ideal pair match: "lukewarm / secured" or "skeptical / garnered".'
+        'Step 1: Extract anchors: Transformers, self-attention, parallel processing, RNN bottleneck, O(N²) quadratic memory, flash attention.',
+        'Step 2: Draft Sentence 1: Transformers use self-attention for parallel computation without RNN bottlenecks.',
+        'Step 3: Draft Sentence 2: Although effective, O(N²) quadratic memory scaling restricts long sequences, necessitating flash attention techniques.'
       ],
-      finalAnswer: 'lukewarm ... secured',
-      trickNote: 'Always establish the polarity (+ or -) of each clause before evaluating word options.'
+      finalAnswer: 'Synthesized 42-word concise summary meeting all keyword thresholds.',
+      trickNote: 'Keep sentences active and directly linked with causal transition words.'
     }
   },
   {
-    id: 'verb-passage-recall',
+    id: 'vrb-email-writing-classic',
     sectionId: 'verbal',
-    category: 'Comprehension Strategy',
-    title: 'Passage Recall & Inference Technique',
+    category: 'Classic Format Core',
+    title: 'Formal Business Email Writing with Clues (Classic)',
     frequencyRating: 'High',
-    formulaSummary: 'TCS iON often uses a passage-recall format where text may be viewed before answering related recall questions.',
+    patternVersion: 'classic',
+    formulaSummary: 'Classic 10-minute email writing prompt utilizing mandatory outline keywords with professional corporate etiquette.',
     coreFormulas: [
-      'Scanning for Proper Nouns, Dates, Quantitative figures, and causal relationships',
-      'Distinguishing Direct Recall vs Inference: Recall questions must match facts stated; Inference questions extrapolate logical intent without introducing external assumptions.'
+      'Standard Structure: Subject Line -> Formal Salutation -> Purpose Paragraph (incorporating Clues 1-2) -> Action/Mitigation Paragraph (Clues 3-4) -> Professional Sign-off (Clue 5)',
+      'Word Count Window: Strict 50–100 words with zero grammatical errors'
     ],
     exceptionCases: [
       {
-        caseTitle: 'Over-generalization Traps (Extreme Words)',
-        explanation: 'Options containing absolute qualifiers like "Always", "Never", "Only", "Completely", or "Solely" are almost invariably wrong unless the passage explicitly used those exact words.',
-        trapAlert: 'Look for nuanced modal qualifiers like "often", "can lead to", "tends to", or "suggests".'
+        caseTitle: 'Omitting Any Single Mandatory Clue',
+        explanation: 'TCS evaluation algorithm automatically docks marks for every missing outline keyword.',
+        trapAlert: 'Underline or mentally tick off each supplied clue word as you write.'
       }
     ],
     workedExample: {
-      problem: 'Passage excerpt: "Quantum dot displays enhance color gamut by utilizing nanometer-sized semiconductor crystals that emit specific frequencies of light when energized. While currently more expensive to synthesize than conventional OLED layers, their inorganic core resists burn-in degradation."\nQuestion: Which statement is directly supported by the text?',
+      problem: 'Write an email to team lead requesting server maintenance window with clues: scheduled upgrade, downtime 2 hours, database indexing, Saturday midnight, backup verified.',
       solutionSteps: [
-        'Step 1: Check facts: QD uses nanometer semiconductors; emits light when energized; more expensive than OLED; resists burn-in.',
-        'Step 2: Evaluate options: Option A: "QD is cheaper to manufacture than OLED." (Contradicts text).',
-        'Step 3: Option B: "Inorganic composition gives QD displays greater resistance to burn-in compared to organic layers." (Directly supported by the text).',
-        'Step 4: Option C: "QD displays will completely replace OLED in 2 years." (Unsubstantiated speculation).'
+        'Step 1: Craft clear subject line with purpose.',
+        'Step 2: Use formal salutation "Dear Mr. / Ms. [Name]".',
+        'Step 3: Weave all 5 mandatory phrases naturally without changing their core grammatical meaning.',
+        'Step 4: Verify word count sits between 50 and 100 words.'
       ],
-      finalAnswer: 'Option B (Inorganic composition provides burn-in resistance)',
-      trickNote: 'Never bring outside technical knowledge; rely strictly on verbatim causal links in the provided passage.'
+      finalAnswer: 'Completed 68-word compliant business communication.',
+      trickNote: 'Do not use colloquial slang ("Hey guys", "cheers", emojis).'
     }
   },
   {
-    id: 'verb-email-writing',
+    id: 'vrb-grammar-concord',
     sectionId: 'verbal',
-    category: 'Business Communication',
-    title: 'Professional Email Writing Architecture',
-    frequencyRating: 'High',
-    formulaSummary: 'Structuring formal correspondence: Subject Line -> Professional Salutation -> Purpose -> Context/Action Items -> Professional Sign-off.',
+    category: 'Grammar & Syntax',
+    title: 'Subject-Verb Concord, Inversions & Prepositions',
+    frequencyRating: 'Very High',
+    patternVersion: 'both',
+    formulaSummary: 'Proximity rules for disjunctive subjects, negative introductory inversions, and standard prepositional collocations.',
     coreFormulas: [
-      'Standard Structure: [Clear Action-Oriented Subject] -> [Formal Salutation (Dear Mr./Ms. Lastname or Dear Team)] -> [Opening Intent Statement] -> [Bullet Points for Key Details] -> [Clear Call-to-Action with Deadline] -> [Professional Sign-off (Best regards, Sincerely)]',
-      'Mandatory Tone: Formal, polite, concise, active voice, devoid of informal slang (no "hey", "thx", "asap" in caps).'
+      'Neither A nor B + Verb -> Verb agrees strictly with subject B (closest)',
+      'A as well as B + Verb -> Verb agrees strictly with primary subject A',
+      'Negative Adverb Inversions: "No sooner had... than", "Hardly had... when", "Scarcely had... when"',
+      'Collocations: Comply with, Abide by, Accused of, Prevent from, Prohibit from'
     ],
     exceptionCases: [
       {
-        caseTitle: 'Tone Mismatch in Escalation Emails',
-        explanation: 'Even when communicating urgent project delays or client disputes, the email must remain objective and solutions-oriented rather than accusatory.',
-        trapAlert: 'Avoid emotional verbs like "You failed to deliver". Use neutral passive or process-oriented phrasing: "The deliverables for milestone 2 remain pending review."'
+        caseTitle: 'No Sooner Paired with "When" or "Then"',
+        explanation: '"No sooner" MUST ALWAYS pair with "than". Pairing with "when" or "then" is a classic TCS error trap.',
+        trapAlert: 'Never select "No sooner ... when". It is always "No sooner ... than".'
       }
     ],
     workedExample: {
-      problem: 'You must compose an email requesting an extension for a client milestone due to unexpected server downtime. Identify the most professional opening sentence.',
+      problem: 'Correct the sentence: "Neither the project director nor the systems architects was aware of the network outage."',
       solutionSteps: [
-        'Step 1: Compare candidates: Candidate A: "Hey team, server died so we can\'t finish on time."',
-        'Step 2: Candidate B: "I am writing to formally request a 48-hour extension on the Phase 2 milestone deliverable due to unexpected infrastructure maintenance."',
-        'Step 3: Candidate B clearly specifies the request, the timeframe (48 hours), the specific milestone (Phase 2), and the root cause in professional register.'
+        'Step 1: Identify connective: "Neither ... nor".',
+        'Step 2: Identify closer subject: "the systems architects" (plural).',
+        'Step 3: Plural subject requires plural auxiliary verb "were aware".'
       ],
-      finalAnswer: 'Candidate B (Clear, quantified, respectful formal request)',
-      trickNote: 'In TCS email MCQs, the correct option always contains an explicit timeframe and actionable resolution.'
+      finalAnswer: 'Neither the project director nor the systems architects were aware of the network outage.',
+      trickNote: 'Ignore the singular "project director"; only the subject adjacent to the verb governs the agreement in "neither/nor".'
     }
   },
 
   // --- REASONING ABILITY ---
   {
-    id: 'reas-series-coding',
-    sectionId: 'reasoning',
-    category: 'Logical Deduction',
-    title: 'Number/Letter Series & Coding-Decoding',
-    frequencyRating: 'Very High',
-    formulaSummary: 'Difference of differences, prime step progressions, twin interleaved series, and reverse alphabetical position mapping (A=1...Z=26, A=Z, B=Y via Sum=27 rule).',
-    coreFormulas: [
-      'Sum of Opposite Letters in Alphabet = 27 (e.g. A(1) + Z(26) = 27; C(3) + X(24) = 27)',
-      'Letter Shift Rules: Forward Shift (+k), Backward Shift (-k), Alternating (+k, -m)',
-      'Double Difference Series: When first differences are not obvious, check Δ₂ (second order differences).'
-    ],
-    exceptionCases: [
-      {
-        caseTitle: 'Interleaved (Twin) Series Hidden Traps',
-        explanation: 'If numbers fluctuate up and down (e.g., 4, 18, 7, 15, 10, 12...), it is almost always TWO interleaved independent series at odd and even positions.',
-        trapAlert: 'Do not calculate difference between adjacent terms in an oscillating sequence; split into odd-indexed and even-indexed sub-series.'
-      }
-    ],
-    workedExample: {
-      problem: 'Find the next term in the sequence: 3, 7, 15, 31, 63, ?',
-      solutionSteps: [
-        'Step 1: Method 1: Differences: 7-3=4, 15-7=8, 31-15=16, 63-31=32.',
-        'Step 2: The differences double at each step: next difference = 32 × 2 = 64.',
-        'Step 3: Next term = 63 + 64 = 127.',
-        'Step 4: Method 2 (Formula): Term(n) = 2 × Term(n-1) + 1. (63 × 2) + 1 = 127.'
-      ],
-      finalAnswer: '127',
-      trickNote: 'Recognizing patterns as (2^k - 1) gives an immediate answer in under 5 seconds.'
-    }
-  },
-  {
-    id: 'reas-blood-relations',
+    id: 'reas-syllogisms-few',
     sectionId: 'reasoning',
     category: 'Deductive Logic',
-    title: 'Blood Relations & Direction Sense Traps',
+    title: 'Syllogisms (Only a Few & Possibility Traps)',
     frequencyRating: 'Very High',
-    formulaSummary: 'Hierarchical family tree notation (+ for Male, - for Female, = for Married, | for Generation gap) and cardinal direction vector summation with shadow rules.',
+    patternVersion: 'both',
+    formulaSummary: 'Deconstruction of "Only a few" compound statements and possibility boundary rules.',
     coreFormulas: [
-      'Generation Map: Grandparents (+2) -> Parents/Uncles (+1) -> Siblings/Self (0) -> Children (-1)',
-      'Shadow Rules: At Sunrise (Sun in East), Shadow falls towards WEST. At Sunset (Sun in West), Shadow falls towards EAST.',
-      'Pythagorean Distance: D = √(Δx² + Δy²)'
+      '"Only a few A are B" = "Some A are B" + "Some A are NOT B"',
+      'If "Some A are NOT B" is true, then "All A can be B is a possibility" is ALWAYS FALSE',
+      'However, "All B can be A is a possibility" CAN BE TRUE'
     ],
     exceptionCases: [
       {
-        caseTitle: 'Assuming Gender from Name in Blood Relations',
-        explanation: 'In logical reasoning, NEVER assume gender from a person\'s name (e.g., "Kiran" or "Robin") unless explicitly qualified by a pronoun or relationship descriptor (brother, mother).',
-        trapAlert: 'If question asks "How is A related to B?" and gender of A is undetermined, the answer is "Cannot be determined" or "Sibling/Cousin".'
-      },
-      {
-        caseTitle: 'Shadow at 12:00 Noon',
-        explanation: 'At exactly 12:00 PM noon, the sun is directly overhead, so no lateral shadow is cast in cardinal directions.',
-        trapAlert: 'If a question asks for shadow direction at 12 noon, the answer is "No shadow formed".'
+        caseTitle: 'Asymmetric Possibility in "Only a few"',
+        explanation: 'In "Only a few A are B", A can never be fully inside B, but B CAN be fully inside A.',
+        trapAlert: 'Pay close attention to direction: All A in B is impossible; All B in A is possible!'
       }
     ],
     workedExample: {
-      problem: 'One morning after sunrise, Suresh was standing facing a pole. The shadow of the pole fell exactly to his right. Which direction was Suresh facing?',
+      problem: 'Statements: Only a few Routers are Switches. All Switches are Hubs.\nConclusion I: Some Routers are Hubs.\nConclusion II: All Routers can be Switches.',
       solutionSteps: [
-        'Step 1: Morning after sunrise implies Sun is in the EAST.',
-        'Step 2: Therefore, all shadows fall towards the WEST.',
-        'Step 3: The shadow falls to Suresh\'s RIGHT side, which means Suresh\'s Right is pointing WEST.',
-        'Step 4: If Right = West, then Left = East, Facing Direction = SOUTH, and Back = North.'
-      ],
-      finalAnswer: 'South',
-      trickNote: 'Quick physical check: Turn so your right hand points West (away from morning sun). Your face will point South.'
-    }
-  },
-  {
-    id: 'reas-syllogisms',
-    sectionId: 'reasoning',
-    category: 'Deductive Logic',
-    title: 'Syllogisms: Only a Few & Possibility Rules',
-    frequencyRating: 'Very High',
-    formulaSummary: 'Modern syllogism rules: "Only a few A are B" means both "Some A are B" AND "Some A are NOT B". "All A can be B is a possibility".',
-    coreFormulas: [
-      '"Only a few A are B" = (Some A are B) + (Some A are NOT B)',
-      '"Only A are B" = "All B are A" (and B cannot be anything else)',
-      'Complementary Pairs for "Either-Or": 1. (Some + No), 2. (All + Some Not) with same subject and predicate.'
-    ],
-    exceptionCases: [
-      {
-        caseTitle: '"Only a few" vs "Some"',
-        explanation: '"Some A are B" allows the possibility of "All A are B". But "ONLY A FEW A are B" strictly forbids "All A are B".',
-        trapAlert: 'If statement says "Only a few A are B", then the conclusion "All A being B is a possibility" is FALSE.'
-      },
-      {
-        caseTitle: 'Definite Conclusion vs Possibility',
-        explanation: 'If a conclusion is definitely true from Venn diagram overlap, saying "X being Y is a possibility" is considered FALSE/redundant in formal logic exams.',
-        trapAlert: 'A possibility can only hold if it is not already a definite certainty.'
-      }
-    ],
-    workedExample: {
-      problem: 'Statements:\n1. Only a few Pens are Pencils.\n2. All Pencils are Erasers.\nConclusions:\nI. Some Pens are Erasers.\nII. All Pens being Pencils is a possibility.',
-      solutionSteps: [
-        'Step 1: Statement 1 means Some Pens are Pencils AND Some Pens are NOT Pencils.',
-        'Step 2: Since All Pencils are Erasers, the part of Pens that are Pencils must also be Erasers. -> Conclusion I is DEFINITELY TRUE.',
-        'Step 3: Statement 1 explicitly dictates that Some Pens are NOT Pencils. Therefore, All Pens can NEVER be Pencils. -> Conclusion II is FALSE.'
+        'Step 1: "Only a few Routers are Switches" means some routers are switches and some routers are NOT switches.',
+        'Step 2: Since all switches are hubs, the router-switch overlap is also in Hubs -> Conclusion I follows.',
+        'Step 3: Since some routers are definitely NOT switches, all routers can NEVER be switches -> Conclusion II does NOT follow.'
       ],
       finalAnswer: 'Only Conclusion I follows',
-      trickNote: '"Only a few" is the #1 tested syllogism concept in TCS NQT.'
+      trickNote: '"Only a few" is a definitive restriction that blocks universal affirmative possibility.'
+    }
+  },
+  {
+    id: 'reas-seating-circular',
+    sectionId: 'reasoning',
+    category: 'Analytical Puzzles',
+    title: 'Circular & Linear Seating Arrangements',
+    frequencyRating: 'Very High',
+    patternVersion: 'both',
+    formulaSummary: 'Clockwise vs Anti-clockwise orientation for facing center vs facing outward, and linear dual-row coordinate mapping.',
+    coreFormulas: [
+      'Facing Center: Left is Clockwise, Right is Anti-Clockwise',
+      'Facing Outward: Left is Anti-Clockwise, Right is Clockwise',
+      'Linear North: Left is West, Right is East. Linear South: Left is East, Right is West.'
+    ],
+    exceptionCases: [
+      {
+        caseTitle: 'Mixed Facing Directions in Circle',
+        explanation: 'When some people face center and some face outward, always mark the individual’s inward/outward arrow before evaluating left/right.',
+        trapAlert: 'Never assume uniform clockwise direction when orientations are mixed.'
+      }
+    ],
+    workedExample: {
+      problem: 'Six people A, B, C, D, E, F sit in a circle facing center. A is 2nd to left of C. D is opposite A. B is between A and E. Who is to immediate right of D?',
+      solutionSteps: [
+        'Step 1: Fix C at bottom position (pos 1). Facing center, Left is clockwise -> A is at pos 5.',
+        'Step 2: D is opposite A -> D is at pos 2.',
+        'Step 3: B is between A and E -> B at pos 6, E at pos 4. F takes pos 3.',
+        'Step 4: Immediate right of D (pos 2 facing center) is pos 1 (C).'
+      ],
+      finalAnswer: 'C',
+      trickNote: 'Always place the first fixed reference anchor at the bottom of your sketch.'
+    }
+  },
+  {
+    id: 'reas-machine-cycles-classic',
+    sectionId: 'reasoning',
+    category: 'Classic Sorting Logic',
+    title: 'Machine Input-Output Sequential Sorting (Classic)',
+    frequencyRating: 'Medium',
+    patternVersion: 'classic',
+    formulaSummary: 'Classic word and number alternating shifting rules, inward-outward rearrangement, and step count prediction.',
+    coreFormulas: [
+      'Left-Right Alternating: Largest Number Left, Alphabetically Last Word Right',
+      'Auto-Shift: If an item lands in its target position naturally, it does not consume a separate step.'
+    ],
+    exceptionCases: [
+      {
+        caseTitle: 'Auto-Shift Counting Error',
+        explanation: 'If a step naturally positions the subsequent required element, it is processed simultaneously.',
+        trapAlert: 'Always inspect if the remaining elements are already in order before declaring total step count.'
+      }
+    ],
+    workedExample: {
+      problem: 'Input: 54 zoo 12 apple 88 lion. What is Step 1 for descending number / ascending word rearrangement?',
+      solutionSteps: [
+        'Step 1: Identify highest number: 88.',
+        'Step 2: Shift 88 to leftmost index: "88 54 zoo 12 apple lion".'
+      ],
+      finalAnswer: '88 54 zoo 12 apple lion',
+      trickNote: 'Trace step-by-step without skipping intermediate states.'
     }
   },
 
-  // --- ADVANCED APTITUDE (QUANT & REASONING) ---
+  // --- ADVANCED APTITUDE (2026 FOCUS) ---
   {
-    id: 'adv-data-interpretation',
+    id: 'adv-radar-di-2026',
     sectionId: 'adv_aptitude',
-    category: 'Advanced Quantitative',
-    title: 'Advanced Data Interpretation & Growth Rates',
+    category: '2026 Advanced Quant',
+    title: 'Advanced Data Interpretation (Radars & Multi-Tier)',
     frequencyRating: 'Very High',
-    formulaSummary: 'Multi-table cross-referencing, CAGR vs Simple Annual Growth, percentage point differentials, and rapid ratio approximations.',
+    patternVersion: 'new_2026',
+    formulaSummary: 'Interpreting radar charts, multivariable tables, CAGR, weighted profitability, and rapid ratio estimation.',
     coreFormulas: [
-      'Percentage Growth = [(Final - Initial) / Initial] × 100%',
-      'Percentage Point Difference = |Percentage A - Percentage B| (Not a percentage of a percentage)',
-      'CAGR = [(Final / Initial)^(1/n) - 1] × 100%'
+      'CAGR = [(Final / Initial)^(1/n) - 1] × 100%',
+      'Percentage Point Differential = |Rate A - Rate B|',
+      'Weighted Average = (w₁x₁ + w₂x₂) / (w₁ + w₂)'
     ],
     exceptionCases: [
       {
         caseTitle: 'Percentage Increase vs Percentage Point Increase',
-        explanation: 'If interest rate increases from 10% to 12%, the percentage point increase is 2%, but the percentage increase in rate is (2/10) × 100 = 20%.',
-        trapAlert: 'Always check if the question requests "percentage growth" or "percentage point change".'
+        explanation: 'If profit margin increases from 10% to 12%, percentage point change is 2%, but percentage growth is (2/10) × 100 = 20%.',
+        trapAlert: 'Verify whether the question demands "percentage growth" or "percentage point change".'
       }
     ],
     workedExample: {
-      problem: 'Company revenue in 2022 was $40M with profit margin 15%. In 2023, revenue grew by 25% and profit margin increased to 20%. What was the percentage increase in total profit from 2022 to 2023?',
+      problem: 'Company revenue in 2022 was $40M with 15% margin. In 2024, revenue was $60M with 20% margin. Find the CAGR of net profit.',
       solutionSteps: [
         'Step 1: 2022 Profit = $40M × 15% = $6.0M.',
-        'Step 2: 2023 Revenue = $40M × 1.25 = $50M.',
-        'Step 3: 2023 Profit = $50M × 20% = $10.0M.',
-        'Step 4: Percentage increase in profit = [(10 - 6) / 6] × 100% = (4 / 6) × 100% = 66.67%.'
+        'Step 2: 2024 Profit = $60M × 20% = $12.0M.',
+        'Step 3: Growth Factor = 12 / 6 = 2.0 over 2 years.',
+        'Step 4: CAGR = (2.0)^(1/2) - 1 = 1.4142 - 1 = 41.42%.'
       ],
-      finalAnswer: '66.67%',
-      trickNote: 'Notice profit growth (66.7%) is much higher than individual revenue growth (25%) or margin growth (33.3%) because they multiply!'
+      finalAnswer: '41.42%',
+      trickNote: 'Profit grew by 100% total, so annual CAGR is √2 - 1 ≈ 41.4%.'
     }
   },
   {
-    id: 'adv-critical-reasoning',
-    sectionId: 'adv_aptitude',
-    category: 'Advanced Reasoning',
-    title: 'Critical Reasoning, Assumptions & Course of Action',
-    frequencyRating: 'High',
-    formulaSummary: 'Identifying underlying unstated assumptions, strengthening vs weakening arguments, and practical course-of-action validation.',
-    coreFormulas: [
-      'Negation Test for Assumptions: If negating the assumption collapses the author\'s main conclusion, the assumption is MANDATORY (Valid).',
-      'Course of Action Test: A valid course of action must be feasible, directly address the root problem, and not introduce a worse secondary crisis.'
-    ],
-    exceptionCases: [
-      {
-        caseTitle: 'Restating the Premise is NOT an Assumption',
-        explanation: 'An assumption must be an UNSTATED bridge between premise and conclusion. If an option simply paraphrases what was already stated in the text, it is not an assumption.',
-        trapAlert: 'Reject options that merely repeat verbatim statements already present in the prompt.'
-      }
-    ],
-    workedExample: {
-      problem: 'Statement: "The city municipal corporation has decided to levy a 5% congestion fee on all private cars entering the central commercial district during peak hours to reduce traffic gridlock."\nAssumption I: Commuters have alternative modes of transport or budget flexibility to alter travel behavior.\nAssumption II: The congestion fee will generate excessive revenue for metro rail expansion.',
-      solutionSteps: [
-        'Step 1: Test Assumption I with Negation: If commuters have NO alternative transport or flexibility, traffic will remain identical (people have no choice). The plan fails. Therefore Assumption I is REQUIRED.',
-        'Step 2: Test Assumption II: The statement\'s goal is reducing traffic gridlock, not funding metro rails. Metro rail expansion is an extraneous unstated topic.',
-        'Step 3: Conclusion: Only Assumption I is implicit.'
-      ],
-      finalAnswer: 'Only Assumption I is implicit',
-      trickNote: 'Always apply the Negation Test to confirm assumption necessity.'
-    }
-  },
-
-  // --- PROGRAMMING LOGIC & ADVANCED CODING ---
-  {
-    id: 'code-complexity-logic',
+    id: 'adv-prime-coding-2026',
     sectionId: 'adv_coding',
-    category: 'Programming & Logic',
-    title: 'Algorithm Complexity, Edge Traps & Recursion Trace',
+    category: '2026 Prime-Tier Coding',
+    title: 'Prime-Cadre Algorithmic Problem Solving (DP & Hashing)',
     frequencyRating: 'Very High',
-    formulaSummary: 'Time & Space complexity calculation, boundary edge cases (0, empty, negative, integer overflow), recursion call stack depth, and two-pointer optimizations.',
+    patternVersion: 'new_2026',
+    formulaSummary: 'Knapsack DP, Prefix Sums with Hash Maps, Sliding Window, Expand Around Center, and O(N) linear time optimization.',
     coreFormulas: [
-      'Integer Limits in C++/Java: 32-bit signed int max = 2^31 - 1 ≈ 2.14 × 10^9. Use long long (C++) or long (Java) for sums/products exceeding 2×10^9.',
-      'Sum of first N natural numbers = N(N+1)/2 -> Complexity O(1) time, O(1) space',
-      'Binary Search Condition: Array must be monotonically sorted or monotonic predicate function.',
-      'Two Pointer Technique: Reduces O(N²) nested loops to O(N) linear time for pair sum / subarray problems on sorted data.'
+      'Prefix Sum Subarray: cur_sum - k in Map => count += map[cur_sum - k]',
+      'Unbounded Knapsack: dp[x] = min(dp[x], dp[x - coin] + 1)',
+      'Expand Around Center Palindrome: O(N²) time with O(1) space'
     ],
     exceptionCases: [
       {
-        caseTitle: 'Integer Overflow in (mid = (low + high) / 2)',
-        explanation: 'In languages like Java or C++, if low and high are large (e.g., 1.5×10^9), low + high overflows the 32-bit signed integer into negative territory.',
-        trapAlert: 'Always calculate mid using: mid = low + (high - low) / 2 or using unsigned bitshift: (low + high) >>> 1.'
-      },
-      {
-        caseTitle: 'String Immutability in Concatenation Loops',
-        explanation: 'In Java or Python, concatenating strings inside a loop of length N (s += char) creates a new string object each iteration, ballooning complexity to O(N²).',
-        trapAlert: 'Use StringBuilder in Java or list appending + "".join(list) in Python to maintain strict O(N) runtime.'
-      },
-      {
-        caseTitle: 'Modulus of Negative Numbers in C++ vs Python',
-        explanation: 'In C++ and Java, (-7 % 3) returns -1. In Python, (-7 % 3) returns 2 (floored modulo).',
-        trapAlert: 'In C++/Java, to get positive mathematical modulo: ((val % m) + m) % m.'
+        caseTitle: 'Integer Overflow in Large Summations',
+        explanation: 'Cumulative prefix sums can exceed 2×10^9. In C++/Java, use long long / long.',
+        trapAlert: 'Always declare accumulator sums as 64-bit integers to prevent hidden test case failures.'
       }
     ],
     workedExample: {
-      problem: 'What is the time complexity of the following recursive function?\nvoid solve(int n) {\n  if (n <= 1) return;\n  for(int i = 0; i < n; i++) printf("%d", i);\n  solve(n / 2);\n  solve(n / 2);\n}',
+      problem: 'Find continuous subarrays summing to K in [1, 1, 1] with K = 2.',
       solutionSteps: [
-        'Step 1: Formulate recurrence relation: T(n) = 2T(n/2) + O(n).',
-        'Step 2: Apply Master Theorem: a = 2, b = 2, f(n) = O(n^1).',
-        'Step 3: log_b(a) = log₂(2) = 1.',
-        'Step 4: Since f(n) = Θ(n^(log_b a)) = Θ(n^1), this falls under Case 2 of the Master Theorem.',
-        'Step 5: T(n) = Θ(n * log n).'
+        'Step 1: Initialize map = {0: 1}, cur_sum = 0, count = 0.',
+        'Step 2: Element 1: sum=1, (1-2)=-1 not in map. map={0:1, 1:1}.',
+        'Step 3: Element 1: sum=2, (2-2)=0 is in map (count+=1). map={0:1, 1:1, 2:1}.',
+        'Step 4: Element 1: sum=3, (3-2)=1 is in map (count+=1). Total count = 2.'
       ],
-      finalAnswer: 'O(n log n)',
-      trickNote: 'This recurrence is the exact signature of Merge Sort\'s divide-and-conquer partition step.'
+      finalAnswer: '2',
+      trickNote: 'Map lookup provides O(N) performance vs O(N²) nested loops.'
     }
   }
 ];

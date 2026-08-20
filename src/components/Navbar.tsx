@@ -6,14 +6,13 @@ import {
   CheckSquare, 
   Play, 
   Newspaper, 
-  ShieldAlert,
-  Sparkles,
+  BookmarkCheck,
   Calendar,
   User,
-  CheckCircle2
+  Zap
 } from 'lucide-react';
 
-export type ActiveTab = 'dashboard' | 'blueprint' | 'topics' | 'practice' | 'mock' | 'news';
+export type ActiveTab = 'dashboard' | 'blueprint' | 'topics' | 'saved' | 'practice' | 'mock' | 'news';
 
 interface NavbarProps {
   activeTab: ActiveTab;
@@ -26,6 +25,7 @@ export const Sidebar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, onStar
     { id: 'dashboard' as ActiveTab, label: 'Dashboard', icon: Terminal },
     { id: 'blueprint' as ActiveTab, label: 'Pattern Blueprint', icon: Layers },
     { id: 'topics' as ActiveTab, label: 'Topic Library', icon: BookOpen },
+    { id: 'saved' as ActiveTab, label: 'Saved Topics', icon: BookmarkCheck },
     { id: 'practice' as ActiveTab, label: 'Practice MCQs', icon: CheckSquare },
     { id: 'news' as ActiveTab, label: 'Resource Hub', icon: Newspaper },
   ];
@@ -111,6 +111,7 @@ export const HeaderBar: React.FC<{
       case 'dashboard': return 'Prep Dashboard';
       case 'blueprint': return 'Exam Pattern Blueprint (2026 Cycle)';
       case 'topics': return 'Topic & Formula Library';
+      case 'saved': return 'Saved Topics & Targeted Practice';
       case 'practice': return 'Practice Question Bank (50+ MCQs)';
       case 'news': return 'Intelligence & Pattern Dossier';
       default: return 'Prep Dashboard';
@@ -157,6 +158,7 @@ export const MobileNavBar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, o
     { id: 'dashboard' as ActiveTab, label: 'Dashboard', icon: Terminal },
     { id: 'blueprint' as ActiveTab, label: 'Blueprint', icon: Layers },
     { id: 'topics' as ActiveTab, label: 'Formulas', icon: BookOpen },
+    { id: 'saved' as ActiveTab, label: 'Saved', icon: BookmarkCheck },
     { id: 'practice' as ActiveTab, label: 'Practice', icon: CheckSquare },
     { id: 'news' as ActiveTab, label: 'Resources', icon: Newspaper },
   ];

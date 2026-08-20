@@ -11,7 +11,7 @@ export type ExamPatternVersion = 'new_2026' | 'classic';
 
 export type PatternBadge = 'new_2026' | 'classic' | 'both';
 
-export type QuestionType = 'mcq' | 'coding' | 'passage_recall' | 'email';
+export type QuestionType = 'mcq' | 'coding' | 'passage_recall' | 'email' | 'fill_in_the_blank';
 
 export interface TestCase {
   input: string;
@@ -29,6 +29,9 @@ export interface Question {
   passageText?: string;
   options?: string[];
   correctAnswerIndex?: number; // for MCQ
+  correctBlankAnswer?: string | string[]; // for Fill-in-the-blank / Numerical Input (e.g. "140", ["140", "140m", "140 meters"])
+  blankPlaceholder?: string;
+  unitSuffix?: string; // e.g. "m/s", "%", "days"
   explanation: string;
   difficulty: 'easy' | 'medium' | 'hard';
   patternVersion?: PatternBadge;

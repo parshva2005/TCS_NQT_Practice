@@ -45,7 +45,10 @@ import {
   Sparkles,
   HelpCircle,
   Layers,
-  X
+  X,
+  Maximize2,
+  Minimize2,
+  Hash
 } from 'lucide-react';
 
 interface MockExamEngineProps {
@@ -63,6 +66,7 @@ export const MockExamEngine: React.FC<MockExamEngineProps> = ({ onExit }) => {
   const [rulesAgreed, setRulesAgreed] = useState<boolean>(false);
   const [proctorAgreed, setProctorAgreed] = useState<boolean>(false);
   const [clipboardWarning, setClipboardWarning] = useState<string | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
 
   // Dynamic Exam Payload
   const [examSections, setExamSections] = useState<BlueprintSection[]>(TCS_NQT_2026_BLUEPRINT_SECTIONS);
@@ -73,6 +77,10 @@ export const MockExamEngine: React.FC<MockExamEngineProps> = ({ onExit }) => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState<number>(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [writtenTextAnswer, setWrittenTextAnswer] = useState<string>('');
+
+  // 2026 Passage Recall 30s Read / 90s Write Phase States
+  const [passageRecallPhase, setPassageRecallPhase] = useState<'reading' | 'writing'>('reading');
+  const [passageRecallReadTimeLeft, setPassageRecallReadTimeLeft] = useState<number>(30);
 
   // Coding State
   const [codingLanguage, setCodingLanguage] = useState<'python' | 'cpp' | 'java' | 'c'>('python');
@@ -132,8 +140,27 @@ export const MockExamEngine: React.FC<MockExamEngineProps> = ({ onExit }) => {
   useEffect(() => {
     setSelectedOption(null);
     setWrittenTextAnswer('');
+    setPassageRecallPhase('reading');
+    setPassageRecallReadTimeLeft(30);
     questionStartTimeRef.current = Date.now();
   }, [currentQuestionIndex, currentSectionIndex]);
+
+  // Passage Recall 30-Second Reading Countdown Effect
+  useEffect(() => {
+    if (examState !== 'in_progress' || currentQuestion?.type !== 'passage_recall' || passageRecallPhase !== 'reading') return;
+
+    const prTimer = setInterval(() => {
+      setPassageRecallReadTimeLeft(prev => {
+        if (prev <= 1) {
+          setPassageRecallPhase('writing');
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(prTimer);
+  }, [examState, currentQuestion, passageRecallPhase]);
 
   // Page Visibility API Anti-Cheat Listener
   useEffect(() => {
@@ -157,6 +184,31 @@ export const MockExamEngine: React.FC<MockExamEngineProps> = ({ onExit }) => {
       window.removeEventListener('blur', handleWindowBlur);
     };
   }, [examState]);
+
+  // Fullscreen state listener
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
+
+  const handleToggleFullscreen = () => {
+    try {
+      if (!document.fullscreenElement) {
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+    } catch {
+      // Ignore fullscreen API restrictions if running inside an iframe
+    }
+  };
 
   // Section Countdown Timer
   useEffect(() => {
@@ -276,6 +328,42 @@ export const MockExamEngine: React.FC<MockExamEngineProps> = ({ onExit }) => {
         ...prev,
         [currentQuestion.id]: { answer: writtenTextAnswer, isCorrect, timeTakenSec: timeSpent }
       }));
+    } else if (currentQuestion.type === 'fill_in_the_blank') {
+      // Fill-in-the-blank / Numerical Type-In
+      const userAns = writtenTextAnswer.trim().toLowerCase();
+      let isCorrect = false;
+
+      if (Array.isArray(currentQuestion.correctBlankAnswer)) {
+        isCorrect = currentQuestion.correctBlankAnswer.some(ans => {
+          const cleanAns = ans.trim().toLowerCase();
+          if (cleanAns === userAns) return true;
+          // Also try comparing numerical equivalence (e.g. 58.32 vs 58.320)
+          const numUser = parseFloat(userAns);
+          const numTarget = parseFloat(cleanAns);
+          if (!isNaN(numUser) && !isNaN(numTarget) && Math.abs(numUser - numTarget) < 0.001) {
+            return true;
+          }
+          return false;
+        });
+      } else if (typeof currentQuestion.correctBlankAnswer === 'string') {
+        const cleanAns = currentQuestion.correctBlankAnswer.trim().toLowerCase();
+        isCorrect = cleanAns === userAns;
+        if (!isCorrect) {
+          const numUser = parseFloat(userAns);
+          const numTarget = parseFloat(cleanAns);
+          if (!isNaN(numUser) && !isNaN(numTarget) && Math.abs(numUser - numTarget) < 0.001) {
+            isCorrect = true;
+          }
+        }
+      } else if (typeof currentQuestion.correctBlankAnswer === 'number') {
+        const numUser = parseFloat(userAns);
+        isCorrect = !isNaN(numUser) && Math.abs(numUser - currentQuestion.correctBlankAnswer) < 0.001;
+      }
+
+      setUserAnswers(prev => ({
+        ...prev,
+        [currentQuestion.id]: { answer: writtenTextAnswer.trim(), isCorrect, timeTakenSec: timeSpent }
+      }));
     } else {
       // MCQ
       if (selectedOption === null) return;
@@ -365,6 +453,15 @@ export const MockExamEngine: React.FC<MockExamEngineProps> = ({ onExit }) => {
   };
 
   const handleStartExam = () => {
+    // Attempt entering Fullscreen Mode on exam start
+    try {
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    } catch {
+      // Graceful fallback for sandboxed environments
+    }
+
     // Generate fresh non-repeating mock exam payload based on selected pattern
     const payload = generateMockExamPayload(selectedPattern);
     const sections = selectedPattern === 'classic' ? TCS_NQT_CLASSIC_BLUEPRINT_SECTIONS : TCS_NQT_2026_BLUEPRINT_SECTIONS;
@@ -897,6 +994,34 @@ export const MockExamEngine: React.FC<MockExamEngineProps> = ({ onExit }) => {
                               </div>
                             )}
 
+                            {q.type === 'fill_in_the_blank' && (
+                              <div className="p-3 rounded-xl bg-slate-100 border border-slate-200 space-y-2 text-xs">
+                                <div className="flex items-center justify-between">
+                                  <span className="font-bold text-slate-700">Your Submitted Value:</span>
+                                  <span className={`font-mono font-bold px-2 py-0.5 rounded ${
+                                    isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                                  }`}>
+                                    {ansData ? String(ansData.answer) : 'Not Answered'} {q.unitSuffix || ''}
+                                  </span>
+                                </div>
+                                <div className="flex items-center justify-between pt-1 border-t border-slate-200">
+                                  <span className="font-bold text-emerald-700">Accepted Correct Answer(s):</span>
+                                  <span className="font-mono font-bold text-emerald-900">
+                                    {Array.isArray(q.correctBlankAnswer) ? q.correctBlankAnswer.join(' / ') : q.correctBlankAnswer} {q.unitSuffix || ''}
+                                  </span>
+                                </div>
+                              </div>
+                            )}
+
+                            {(q.type === 'passage_recall' || q.type === 'email') && (
+                              <div className="p-3 rounded-xl bg-slate-100 border border-slate-200 space-y-2 text-xs">
+                                <div className="font-bold text-slate-700">Your Response:</div>
+                                <div className="p-2.5 bg-white rounded border border-slate-200 font-mono text-[11px] text-slate-800 whitespace-pre-wrap">
+                                  {ansData ? String(ansData.answer) : 'No response entered'}
+                                </div>
+                              </div>
+                            )}
+
                             <div className="p-3 rounded-lg bg-blue-50 border border-blue-200 text-blue-950 space-y-1">
                               <div className="font-bold text-[11px]">Explanation & Formula:</div>
                               <p className="text-[11px] leading-relaxed">{q.explanation}</p>
@@ -1036,7 +1161,16 @@ export const MockExamEngine: React.FC<MockExamEngineProps> = ({ onExit }) => {
         </div>
 
         {/* Section Countdown Timer & Tools */}
-        <div className="flex items-center space-x-3 self-end sm:self-auto">
+        <div className="flex items-center space-x-2.5 self-end sm:self-auto">
+          <button
+            onClick={handleToggleFullscreen}
+            title={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen Exam Console'}
+            className="flex items-center space-x-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold transition-colors"
+          >
+            {isFullscreen ? <Minimize2 className="w-4 h-4 text-slate-600" /> : <Maximize2 className="w-4 h-4 text-slate-600" />}
+            <span className="hidden sm:inline">{isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}</span>
+          </button>
+
           <button
             onClick={() => setShowCalculator(prev => !prev)}
             title="Open Scientific Calculator"
@@ -1084,16 +1218,6 @@ export const MockExamEngine: React.FC<MockExamEngineProps> = ({ onExit }) => {
           </div>
         </div>
 
-        {/* Passage Text if reading recall or comprehension */}
-        {currentQuestion.passageText && (
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed font-sans select-none">
-            <div className="text-[10px] uppercase font-bold text-blue-700 mb-1">
-              Passage Text (Read carefully — Copy/Paste disabled):
-            </div>
-            {currentQuestion.passageText}
-          </div>
-        )}
-
         {/* Question Prompt */}
         <div className="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed whitespace-pre-wrap select-none">
           {currentQuestion.prompt}
@@ -1109,36 +1233,127 @@ export const MockExamEngine: React.FC<MockExamEngineProps> = ({ onExit }) => {
           </div>
         )}
 
-        {/* Passage Text if Passage Recall */}
-        {currentQuestion.passageText && (
-          <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 space-y-1.5">
-            <div className="font-bold text-amber-400 text-[11px] uppercase tracking-wider">Passage to Recall:</div>
-            <p className="leading-relaxed font-serif">{currentQuestion.passageText}</p>
+        {/* MODE A-1: SPECIAL 2026 PASSAGE RECALL (30s Read -> 90s Lock & Write) */}
+        {currentQuestion.type === 'passage_recall' && (
+          <div className="space-y-4 pt-1">
+            {passageRecallPhase === 'reading' ? (
+              /* Phase 1: Reading Window */
+              <div className="p-5 rounded-2xl bg-indigo-50 border-2 border-indigo-400 space-y-4 animate-fadeIn">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="flex items-center space-x-2 text-indigo-900 font-bold text-xs uppercase tracking-wider">
+                    <Clock className="w-4 h-4 text-indigo-600" />
+                    <span>Phase 1: 30-Second Memorization Window</span>
+                  </div>
+                  <div className="flex items-center space-x-2 font-mono text-xs font-bold text-rose-700 bg-rose-50 px-3 py-1 rounded-lg border border-rose-200 animate-pulse">
+                    <span>{passageRecallReadTimeLeft}s Remaining</span>
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-xl bg-white border border-indigo-200 text-xs sm:text-sm text-slate-900 leading-relaxed font-serif select-none">
+                  {currentQuestion.passageText}
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                  <span className="text-slate-500">
+                    * The passage will lock automatically after 30 seconds.
+                  </span>
+                  <button
+                    onClick={() => setPassageRecallPhase('writing')}
+                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow-xs transition-colors whitespace-nowrap"
+                  >
+                    I'm Ready — Lock Passage & Start Writing →
+                  </button>
+                </div>
+              </div>
+            ) : (
+              /* Phase 2: Writing Window from Memory */
+              <div className="space-y-3 animate-fadeIn">
+                <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between text-xs">
+                  <div className="flex items-center space-x-2 font-bold text-amber-900">
+                    <Lock className="w-4 h-4 text-amber-700" />
+                    <span>Passage Locked & Hidden (TCS iON Recall Policy)</span>
+                  </div>
+                  <span className="font-mono font-bold text-amber-900 bg-white px-2 py-0.5 rounded border border-amber-200">
+                    Target: 40–80 Words
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between text-xs text-slate-500 font-mono">
+                  <span>Draft your summary from memory (Clipboard locked):</span>
+                  <span className={`font-bold ${
+                    writtenTextAnswer.trim().split(/\s+/).filter(Boolean).length < 40
+                      ? 'text-amber-600'
+                      : writtenTextAnswer.trim().split(/\s+/).filter(Boolean).length > 80
+                      ? 'text-rose-600'
+                      : 'text-emerald-600'
+                  }`}>
+                    Word Count: {writtenTextAnswer.trim().split(/\s+/).filter(Boolean).length} / 40–80 words
+                  </span>
+                </div>
+
+                <textarea
+                  rows={6}
+                  value={writtenTextAnswer}
+                  onChange={(e) => setWrittenTextAnswer(e.target.value)}
+                  onCopy={triggerClipboardBlock}
+                  onCut={triggerClipboardBlock}
+                  onPaste={triggerClipboardBlock}
+                  placeholder="Synthesize the key points and causal ideas from the passage here..."
+                  className="w-full p-4 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 font-sans leading-relaxed"
+                />
+
+                {currentQuestion.requiredKeywords && currentQuestion.requiredKeywords.length > 0 && (
+                  <div className="flex items-center space-x-2 text-xs text-slate-500 pt-1">
+                    <span className="text-[11px] uppercase font-bold">Key Terms Detected:</span>
+                    <div className="flex flex-wrap gap-1">
+                      {currentQuestion.requiredKeywords.map((kw, kIdx) => {
+                        const matched = writtenTextAnswer.toLowerCase().includes(kw.toLowerCase());
+                        return (
+                          <span
+                            key={kIdx}
+                            className={`px-2 py-0.5 rounded text-[10px] font-mono ${
+                              matched ? 'bg-emerald-100 text-emerald-800 font-bold' : 'bg-slate-100 text-slate-400'
+                            }`}
+                          >
+                            {kw}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         )}
 
-        {/* Outline clues if Email Writing */}
-        {currentQuestion.outlineClues && currentQuestion.outlineClues.length > 0 && (
-          <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/30 text-xs text-blue-200 space-y-1.5">
-            <div className="font-bold text-blue-400 text-[11px] uppercase tracking-wider">Mandatory Outline Clues:</div>
-            <ul className="list-disc pl-4 space-y-0.5">
-              {currentQuestion.outlineClues.map((clue, idx) => (
-                <li key={idx}>{clue}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+        {/* MODE A-2: Classic Email Writing */}
+        {currentQuestion.type === 'email' && (
+          <div className="space-y-3 pt-1">
+            {currentQuestion.outlineClues && currentQuestion.outlineClues.length > 0 && (
+              <div className="p-4 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 space-y-1.5">
+                <div className="font-bold text-blue-950 text-[11px] uppercase tracking-wider">Mandatory Outline Clues:</div>
+                <ul className="list-disc pl-4 space-y-0.5 text-slate-700">
+                  {currentQuestion.outlineClues.map((clue, idx) => (
+                    <li key={idx}>{clue}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
-        {/* MODE A: Interactive Text Box for Writing Tasks */}
-        {(currentQuestion.type === 'passage_recall' || currentQuestion.type === 'email') && (
-          <div className="space-y-2 pt-1">
-            <div className="flex items-center justify-between text-xs text-slate-400 font-mono">
-              <span>Write your response below (Clipboard blocked):</span>
-              <span className="font-bold text-slate-200">
-                Word Count: {writtenTextAnswer.trim().split(/\s+/).filter(Boolean).length} words
-                {(currentQuestion.minWords || currentQuestion.maxWords) && ` (Req: ${currentQuestion.minWords || 40}–${currentQuestion.maxWords || 100})`}
+            <div className="flex items-center justify-between text-xs text-slate-500 font-mono">
+              <span>Draft formal business email (Clipboard locked):</span>
+              <span className={`font-bold ${
+                writtenTextAnswer.trim().split(/\s+/).filter(Boolean).length < 50
+                  ? 'text-amber-600'
+                  : writtenTextAnswer.trim().split(/\s+/).filter(Boolean).length > 100
+                  ? 'text-rose-600'
+                  : 'text-emerald-600'
+              }`}>
+                Word Count: {writtenTextAnswer.trim().split(/\s+/).filter(Boolean).length} / 50–100 words
               </span>
             </div>
+
             <textarea
               rows={8}
               value={writtenTextAnswer}
@@ -1146,8 +1361,8 @@ export const MockExamEngine: React.FC<MockExamEngineProps> = ({ onExit }) => {
               onCopy={triggerClipboardBlock}
               onCut={triggerClipboardBlock}
               onPaste={triggerClipboardBlock}
-              placeholder="Type your response here..."
-              className="w-full p-4 rounded-xl bg-slate-800 border border-slate-700 text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 font-sans leading-relaxed"
+              placeholder="Subject: ...\n\nDear ..., \n\n[Body incorporating outline clues]\n\nRegards,\n[Your Name]"
+              className="w-full p-4 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 font-sans leading-relaxed"
             />
           </div>
         )}
@@ -1177,6 +1392,65 @@ export const MockExamEngine: React.FC<MockExamEngineProps> = ({ onExit }) => {
                 </button>
               );
             })}
+          </div>
+        )}
+
+        {/* MODE D: Fill-in-the-Blank / Numerical Type-In (TCS iON Standard) */}
+        {currentQuestion.type === 'fill_in_the_blank' && (
+          <div className="space-y-4 pt-2">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-2 text-xs font-bold text-slate-800">
+                  <Hash className="w-4 h-4 text-blue-600" />
+                  <span>Type Your Numerical / Text Response Below</span>
+                </div>
+                <span className="text-[11px] font-mono text-slate-500">
+                  TCS iON Direct Entry
+                </span>
+              </div>
+
+              <div className="flex items-center space-x-2">
+                <div className="relative flex-1">
+                  <input
+                    type="text"
+                    value={writtenTextAnswer}
+                    onChange={(e) => setWrittenTextAnswer(e.target.value)}
+                    placeholder={currentQuestion.blankPlaceholder || 'Enter your calculated answer...'}
+                    className="w-full px-4 py-3 bg-white border-2 border-blue-500/80 rounded-xl text-base font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  />
+                  {currentQuestion.unitSuffix && (
+                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2 px-2 py-1 rounded bg-slate-100 border border-slate-300 text-xs font-mono font-bold text-slate-600">
+                      {currentQuestion.unitSuffix}
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setWrittenTextAnswer('')}
+                  title="Clear Answer"
+                  className="px-3 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-600 transition-colors"
+                >
+                  Clear
+                </button>
+              </div>
+
+              {/* TCS iON Virtual Numerical Pad Helper */}
+              <div className="pt-2 border-t border-slate-200">
+                <div className="text-[10px] uppercase font-bold text-slate-500 mb-2">On-Screen Quick Keypad:</div>
+                <div className="grid grid-cols-6 sm:grid-cols-12 gap-1.5 font-mono text-xs font-bold">
+                  {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '.', '-'].map((digit) => (
+                    <button
+                      key={digit}
+                      type="button"
+                      onClick={() => setWrittenTextAnswer(prev => prev + digit)}
+                      className="p-2 rounded bg-white hover:bg-blue-50 hover:border-blue-300 border border-slate-200 text-slate-800 transition-colors"
+                    >
+                      {digit}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         )}
 
@@ -1334,12 +1608,14 @@ export const MockExamEngine: React.FC<MockExamEngineProps> = ({ onExit }) => {
             id="btn-submit-and-next"
             disabled={
               (currentQuestion.type === 'mcq' && selectedOption === null) ||
+              (currentQuestion.type === 'fill_in_the_blank' && !writtenTextAnswer.trim()) ||
               ((currentQuestion.type === 'passage_recall' || currentQuestion.type === 'email') && !writtenTextAnswer.trim())
             }
             onClick={handleSubmitAndNext}
             className={`flex items-center space-x-2 px-6 py-3 rounded-xl text-xs sm:text-sm font-bold shadow-xs transition-all ${
               (currentQuestion.type === 'coding') || 
               (currentQuestion.type === 'mcq' && selectedOption !== null) ||
+              (currentQuestion.type === 'fill_in_the_blank' && writtenTextAnswer.trim().length > 0) ||
               ((currentQuestion.type === 'passage_recall' || currentQuestion.type === 'email') && writtenTextAnswer.trim().length > 0)
                 ? 'bg-blue-600 hover:bg-blue-500 text-white shadow-blue-500/20 active:scale-95'
                 : 'bg-slate-800 text-slate-600 cursor-not-allowed border border-slate-700'
