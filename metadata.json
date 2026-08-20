@@ -1,0 +1,6 @@
+{
+  "name": "NQT Terminal",
+  "description": "Comprehensive TCS NQT 2026 preparation hub with rule-accurate TCS iON exam simulator, 50+ question bank, formula library, and blueprint.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
